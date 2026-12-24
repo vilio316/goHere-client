@@ -102,7 +102,7 @@ export function FeedScreen() {
                 What are you in the mood for?
               </h2>
               <p className="text-body-m text-text-secondary mt-2 max-w-xl">
-                Pick a mood and we'll find solo-friendly places near you.
+                Pick a mood and we'll find a bunch of places near you that match your vibe .
               </p>
             </div>
 
@@ -143,7 +143,7 @@ export function FeedScreen() {
           <div className="mb-6">
             <h2 className="font-display font-bold text-2xl mb-2">Right Now</h2>
             <p className="text-label-s text-text-secondary">
-              Solo-friendly {moodQuery} places near you
+           {moodQuery} places near you
             </p>
           </div>
 

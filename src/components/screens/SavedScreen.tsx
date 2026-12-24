@@ -15,15 +15,22 @@ export function SavedScreen() {
   const user = session?.user;
   const {deletePlace, isDeletingPlace} = useSaveActions()
 
-  const {data: userLocations, isFetching: gettingLocations, isSuccess: loadedSavedLocations} = useQuery({
+  const {data: userLocations, isFetching: gettingLocations, isSuccess: loadedSavedLocations, isError} = useQuery({
     queryKey: ["saved-places"],
     queryFn: async ()=>{
+      try{
       const savedRequest = await fetch(`${import.meta.env.VITE_API_URL}/locations/${user?.id}`, {
         credentials: "include",
       })
-      const savedResponse : any[] = await savedRequest.json()
+      const savedResponse : any = await savedRequest.json()
+      if(savedResponse && savedResponse.statusCode === 500){
+        throw new Error("Failed to fetch saved places")
+      }
       return savedResponse
-    }, 
+    } catch (error) {
+      console.error("Error fetching saved places:", error);
+      throw new Error("Failed to fetch saved places");
+    }},
     staleTime: 1* 60 * 60 * 1000, 
     enabled: !!user,
   })
@@ -77,7 +84,7 @@ export function SavedScreen() {
         </p>
 
         <ul className="mt-6 flex flex-col gap-4">
-          {userLocations.map((location) => (
+          {userLocations.map((location : any) => (
             <li key={location.osm_id}>
               <Card variant="elevated" className="group md:max-w-4/5">
                 <CardBody className="grid grid-cols-5 items-center justify-between md:gap-4 gap-2">
@@ -109,13 +116,24 @@ export function SavedScreen() {
       </div>
     </SavedScreenShell>)
   }
+
+  if(isError){
+    return (
+      <SavedScreenShell>
+        <div className="h-screen md:h-[80vh] grid justify-items-center md:justify-self-start">
+          <p>Failed to load saved places.</p>
+        </div>
+      </SavedScreenShell>
+    )
+  }
 }
+
 
 function SavedScreenShell({ children }: { children: ReactNode }) {
   return (
-    <div className="flex flex-col h-screen overflow-hidden place-items-center">
-      <div className="flex-1 overflow-y-auto md:px-8 px-4 md:pb-20 pb-6 h-full flex place-items-center">
-        <div className="mx-auto w-full md:py-12 py-4">{children}</div>
+    <div className="flex flex-col h-screen overflow-hidden">
+      <div className="flex-1 overflow-y-auto md:px-8 px-4 md:pb-20 pb-6 h-full flex">
+        <div className="mx-auto w-full md:py-8 py-4">{children}</div>
       </div>
     </div>
   );

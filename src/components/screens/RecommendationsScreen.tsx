@@ -14,7 +14,7 @@ import { useNavigate } from "react-router";
 export function RecommendationsScreen() {
   const {data} = authClient.useSession()
   const navigate = useNavigate()
-  const {data: recommendations, isFetching: isLoadingRecommendations, isSuccess: loadedRecommendations} = useQuery({
+  const {data: recommendations, isFetching: isLoadingRecommendations, isSuccess: loadedRecommendations, isError} = useQuery({
   queryFn: async() => {
     try{
     const userData = await authClient.getSession()
@@ -65,6 +65,11 @@ export function RecommendationsScreen() {
 
   return (
     <div className="flex flex-col h-screen overflow-hidden">
+      {
+        isError && <div className="h-screen py-2 px-2 md:px-4 md:py-4">
+        <p>Failed to load recommendations.</p>
+        </div>
+      }
     {loadedRecommendations &&<div className="flex-1 overflow-y-auto px-4 md:pb-20 pb-4">
         <div className="mx-auto w-full py-4 md:py-10">
           <header className="animate-phrase-in">
